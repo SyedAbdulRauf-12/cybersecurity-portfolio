@@ -45,21 +45,6 @@ All the three technologies help to protect the networks they are placed in. They
 ## Lab Activity
 1. Let us set up our lab. Lets start our VM's whichever are available (preferably Linux based.) We will use Fedora and Kali.
 
-<img width="400" height="82" alt="image" src="https://github.com/user-attachments/assets/d24b3edd-8bca-4a7a-9020-fe1f6cf66e7e" />
-
-2. We have to make sure both of these VM's are connected to the same Internal Network.
-
-   The Fedora settings:
-<img width="583" height="388" alt="image" src="https://github.com/user-attachments/assets/665d1b06-9dfb-4d7a-bf92-ca0b8e4fee07" />
-
-The Kali Linux settings:  
-
-<img width="579" height="387" alt="image" src="https://github.com/user-attachments/assets/4ae93bec-819c-42a6-aeb6-339c886a7e35" />
-
-<img width="940" height="120" alt="image" src="https://github.com/user-attachments/assets/febaf67e-3f40-4455-8864-ac9626a367e7" />
-<img width="940" height="146" alt="image" src="https://github.com/user-attachments/assets/27a71d9d-bf10-49a1-95e7-3abadb97815a" />
-<img width="602" height="229" alt="image" src="https://github.com/user-attachments/assets/202424b8-a6f5-4de2-98f3-651403323e48" />
-<img width="617" height="302" alt="image" src="https://github.com/user-attachments/assets/e2f3427e-365c-435f-a6ea-00e884ff885f" />
 
 
 
