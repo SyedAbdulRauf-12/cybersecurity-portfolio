@@ -5,13 +5,13 @@ and Metasploitable VMs on our hypervisor Virtual Box.
 <br>
 Before continuing with our lab activity, let us understand,
 
-## What is Network Access Control (NAC)?
+## 5.1. What is Network Access Control (NAC)?
 Network Access Control is a security mechanism that controls which devices and users can access an internal network i.e.
 an organizations network. It is like the guard at the front gate of an organization that checks and monitors who is going to enter, 
 where they can go and how much of an authorization they have.  
 If the device or user pass the initial checks, they are granted access to the internal network i.e. the organizations network.
 
-## Why NAC?
+## 5.2. Why NAC?
 The company wants to ensure that:
 - Only authorized employees can access the internal network.
 - Guest users can access the internet but not internal servers.
