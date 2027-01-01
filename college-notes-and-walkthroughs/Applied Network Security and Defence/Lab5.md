@@ -70,8 +70,9 @@ EAP-TLS(Secure digital certs), PEAP (Protected tunnels), EAP-TTLS (secure tunnel
 - Firewall -> Rules -> LAN -> "Default allow LAN to any rule" has to be present
 <img width="985" height="266" alt="image" src="https://github.com/user-attachments/assets/41d4b0ab-097a-47f8-8388-a457a6b02de2" />
 <img width="480" height="169" alt="image" src="https://github.com/user-attachments/assets/b7d080db-ab2b-4617-b6c2-ce85ff02fc72" />
+
 - Let's verify by connecting to Kali from Mint.
-  <img width="465" height="339" alt="image" src="https://github.com/user-attachments/assets/293ce1d0-4446-4952-8bd7-6ff8c7085ecc" />
+<img width="465" height="339" alt="image" src="https://github.com/user-attachments/assets/293ce1d0-4446-4952-8bd7-6ff8c7085ecc" />
 
 4. Let us now enforce Guest/untrusted restriction on WAN
 - Firewall -> Rules -> WAN -> Add Block rule to keep Kali from Reaching Mint and rest of LAN network
@@ -79,11 +80,68 @@ EAP-TLS(Secure digital certs), PEAP (Protected tunnels), EAP-TTLS (secure tunnel
 
 5. Let us test both directions and capture proof.
 - From Mint Linux: Traffic should flow out side
+
   <img width="345" height="129" alt="image" src="https://github.com/user-attachments/assets/95ed7075-27b4-4425-9cd8-e63a1e3ab001" />
-- From Kali Linux: Traffic should fail
+- From Kali Linux: Traffic should fail.
+
   <img width="357" height="119" alt="image" src="https://github.com/user-attachments/assets/58fa49a7-dd32-4ce1-986b-6910fdd182cf" />
 - Verify logs on pfSense: See the fresh entries of the ICMP protocol
-  <img width="602" height="144" alt="image" src="https://github.com/user-attachments/assets/121e220c-10ff-4c39-a9d3-858d6b45b201" />
+<img width="602" height="144" alt="image" src="https://github.com/user-attachments/assets/121e220c-10ff-4c39-a9d3-858d6b45b201" />
+
+Now that the WAN and LAN boundaries are defined, We have to give both Kali and Mint internet access. 
+-	Shutdown pfSense completely and add a 3rd adapter to pfSense and attach it to NAT. Verify it is successful by seeing the 3rd adapter appear on the pfsense screen as em2 or check it via web gui.
+-	Interfaces -> Assignments -> add. It will appear as OPT1  
+<img width="331" height="141" alt="image" src="https://github.com/user-attachments/assets/309137e2-cd36-4dab-a244-25b099e81bcb" />  
+<br>
+<img width="483" height="132" alt="image" src="https://github.com/user-attachments/assets/e1e66f5b-d8df-4d95-a7fb-4a5764edb395" />  
+
+- Go to Interfaces again and click on OPT1
+- Enable Interface and set ipv4 config type to DHCP.
+<img width="433" height="137" alt="image" src="https://github.com/user-attachments/assets/2db41b55-6dbd-4836-a634-4ec2cf3c825c" />  
+
+- Status -> Interfaces -> Scroll down to OPT1 Interface and check the IPv4 address. If DHCP shows down, click on the red button.
+  <img width="601" height="205" alt="image" src="https://github.com/user-attachments/assets/9f658ded-8df1-41ea-b1f0-91b216341375" />
+  
+6. We will now set the default gateway so that the traffic can be routed to the Internet.
+- Go to System -> Routing -> Gateways
+- Check if OPT1_DHCP is present.
+<img width="941" height="431" alt="image" src="https://github.com/user-attachments/assets/2a68407d-fdb7-4749-b692-37de2ce89a63" />
+
+-	Select it as your Default gateway for IPv4. 
+<img width="786" height="370" alt="image" src="https://github.com/user-attachments/assets/d088be87-4ed1-487b-aa70-c3a10c2102f8" />  
+
+-	Now go to Diagnostics -> Ping. Enter hostname as 8.8.8.8 and ping it. 
+<img width="711" height="427" alt="image" src="https://github.com/user-attachments/assets/36d91572-d292-498a-b32a-2a8459369b03" />  
+
+-	You should get a response and 0% packet lost. 
+<img width="527" height="252" alt="image" src="https://github.com/user-attachments/assets/310af98c-0cfd-4b04-a683-ee5e6a638711" />
+
+7. We will add outbound NAT for the subnets.
+- Go to Firewall -> NAT -> Outbound -> Change the mode to Hybrid Outbound NAT rule generation.
+<img width="820" height="355" alt="image" src="https://github.com/user-attachments/assets/83cdb710-ecf2-4691-819e-b513e09a4e07" />
+
+- In the mappings section, add two mappings with source WAN subnet, LAN subnet and NAT address OPT1 Address. Now save and apply the changes.
+<img width="941" height="186" alt="image" src="https://github.com/user-attachments/assets/2eb26a75-84fd-4087-a505-d6c71196ce62" />
+
+
+- Go to Firewall -> Rules -> WAN and add a new rule with source WAN subnets that allows Kali to pass traffic to the Internet.
+<img width="941" height="283" alt="image" src="https://github.com/user-attachments/assets/15ded18c-e81d-48d9-b3d5-d5e0a585909d" />
+
+
+
+8. Now let us test the new adapter. Now we should be able to be connect to the internet from both devices but Kali shouldn’t be able to connect to the Internal Mint device. 
+- We ping 8.8.8.8 to test internet connection and then Kali to check the connections. Both are going through with 0% packet loss.
+<img width="542" height="364" alt="image" src="https://github.com/user-attachments/assets/ff36f689-0e6b-4931-82db-6ed849ce01a9" />
+
+-	From Kali, we still cant connect to Mint but we are able to ping the Google server.
+<img width="583" height="339" alt="image" src="https://github.com/user-attachments/assets/4cdebbbc-0c0b-47af-8b7f-d54e4083140e" />  
+
+
+This marks the end of the lab. We configured network addresses of two VMs via pfSense Web GUI.   
+
+One VM is the GUEST and the other is an EMPLOYEE. Both machines can access the internet, but GUEST can’t connect to the EMPLOYEE device, but EMPLOYEE can access GUEST and Internet. This is how we have enforced NAC.  
+
+-Syed Abdul Rauf, 2026
 
 
 
